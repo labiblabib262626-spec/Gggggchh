@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CashReward - Earn Money</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Monetag SDK -->
+    <script src="https://libtl.com/sdk.js" data-zone="10067620" data-sdk="show_10067620"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #10B981;
+            transition: width 0.3s ease;
+        }
+        .coin-animation {
+            animation: coinSpin 1s ease-in-out;
+        }
+        @keyframes coinSpin {
+            0% { transform: scale(0) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+        .ad-container {
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        .loading-spinner {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 3px solid #ffffff;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <!-- Auth Section -->
+    <div id="auth-section" class="w-full max-w-md">
+        <div class="glass-card rounded-3xl p-8 shadow-2xl">
+            <!-- App Logo -->
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <i class="fas fa-coins text-3xl text-white"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-white">CashReward</h1>
+                <p class="text-white/80 mt-2">Watch Ads & Earn Money</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <label class="block text-white text-sm font-medium mb-2">Email</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-3 top-3 text-white/60"></i>
+                        <input type="email" id="login-email" 
+                               class="w-full pl-10 pr-4 py-3 bg-white/20 border border-white/30 rounded-xl text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50"
+                               placeholder="Enter your email" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-white text-sm font-medium mb-2">Password</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-3 top-3 text-white/60"></i>
+                        <input type="password" id="login-password" 
+                               class="w-full pl-10 pr-4 py-3 bg-white/20 border border-white/30 rounded-xl text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50"
+                               placeholder="Enter your password" required>
+                    </div>
+                </div>
+
+                <button type="submit" 
+                        class="w-full bg-white text-purple-600 py-3 rounded-xl font-semibold shadow-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Login
+                </button>
+            </form>
+
+            <!-- Signup Form (Hidden by default) -->
+            <form id="signup-form" class="space-y-6 hidden">
+                <div>
+                    <label class="block text-white text-sm font-medium mb-2">Full Name</label>
+                    <div class="relative">
+                        <i class="fas fa-user absolute left-3 top-3 text-white/60"></i>
+                        <input type="text" id="signup-name" 
+                               class="w-full pl-10 pr-4 py-3 bg-white/20 border border-white/30 rounded-xl text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50"
+                               placeholder="Enter your name" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-white text-sm font-medium mb-2">Email</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-3 top-3 text-white/60"></i>
+                        <input type="email" id="signup-email" 
+                               class="w-full pl-10 pr-4 py-3 bg-white/20 border border-white/30 rounded-xl text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50"
+                               placeholder="Enter your email" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-white text-sm font-medium mb-2">Password</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-3 top-3 text-white/60"></i>
+                        <input type="password" id="signup-password" 
+                               class="w-full pl-10 pr-4 py-3 bg-white/20 border border-white/30 rounded-xl text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50"
+                               placeholder="Create password" required>
+                    </div>
+                </div>
+
+                <button type="submit" 
+                        class="w-full bg-white text-purple-600 py-3 rounded-xl font-semibold shadow-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
+                    <i class="fas fa-user-plus mr-2"></i>Create Account
+                </button>
+            </form>
+
+            <!-- Toggle between Login/Signup -->
+            <div class="text-center mt-6">
+                <p class="text-white">
+                    <span id="toggle-text">Don't have an account?</span>
+                    <button id="toggle-auth" class="text-yellow-300 font-semibold ml-2 hover:underline">
+                        Sign Up
+                    </button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Section -->
+    <div id="app-section" class="w-full max-w-md hidden">
+        <!-- Header -->
+        <div class="glass-card rounded-3xl p-6 mb-6 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-white">Hello, <span id="user-name">User</span>!</h1>
+                    <p class="text-white/80">Welcome back</p>
+                </div>
+                <button id="logout-btn" class="bg-white/20 p-3 rounded-xl hover:bg-white/30 transition-all">
+                    <i class="fas fa-sign-out-alt text-white"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Balance Card -->
+        <div class="glass-card rounded-3xl p-6 mb-6 shadow-2xl">
+            <div class="text-center">
+                <p class="text-white/80 mb-2">Your Balance</p>
+                <div class="flex items-center justify-center mb-4">
+                    <i class="fas fa-coins text-yellow-400 text-2xl mr-3"></i>
+                    <h2 id="user-balance" class="text-4xl font-bold text-white">0</h2>
+                    <span class="text-white ml-2 text-lg">Coins</span>
+                </div>
+                <p id="balance-in-taka" class="text-white/80">≈ ৳0.00</p>
+            </div>
+        </div>
+
+        <!-- Ad Watch Section -->
+        <div class="glass-card rounded-3xl p-6 mb-6 shadow-2xl">
+            <div class="text-center mb-6">
+                <h3 class="text-xl font-bold text-white mb-2">Watch Ads & Earn</h3>
+                <p class="text-white/80">Watch ads and get <span id="ad-reward-amount" class="text-yellow-400 font-bold">10</span> coins each</p>
+            </div>
+
+            <!-- Loading Section -->
+            <div id="loading-section" class="hidden text-center mb-4">
+                <div class="loading-spinner mb-2"></div>
+                <p class="text-white">Processing your reward...</p>
+            </div>
+
+            <!-- Ad Container -->
+            <div id="ad-container" class="ad-container hidden">
+                <p class="text-white mb-3">Advertisement is loading...</p>
+                <div id="monetag-ad-placeholder"></div>
+            </div>
+
+            <!-- Watch Ad Button -->
+            <button id="watch-ad-btn" 
+                    class="w-full bg-gradient-to-r from-yellow-400 to-yellow-500 text-gray-900 py-4 rounded-xl font-bold text-lg shadow-lg hover:from-yellow-500 hover:to-yellow-600 transition-all duration-300 transform hover:scale-105 pulse-animation">
+                <i class="fas fa-play-circle mr-2"></i>Watch Ad & Earn Coins
+            </button>
+
+            <div class="mt-4 text-center">
+                <p id="ads-today" class="text-white/80 text-sm">Ads watched today: <span id="today-ads-count">0</span></p>
+                <p id="daily-limit" class="text-white/60 text-xs">Daily limit: <span id="daily-limit-count">50</span> ads</p>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="glass-card rounded-2xl p-4 text-center">
+                <i class="fas fa-play-circle text-blue-300 text-xl mb-2"></i>
+                <p class="text-white font-semibold" id="total-ads">0</p>
+                <p class="text-white/60 text-xs">Total Ads</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4 text-center">
+                <i class="fas fa-coins text-yellow-400 text-xl mb-2"></i>
+                <p class="text-white font-semibold" id="total-earned">0</p>
+                <p class="text-white/60 text-xs">Total Earned</p>
+            </div>
+        </div>
+
+        <!-- Withdraw Section -->
+        <div class="glass-card rounded-3xl p-6 shadow-2xl">
+            <h3 class="text-xl font-bold text-white mb-4 text-center">Withdraw Earnings</h3>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-white text-sm font-medium mb-2">Payment Method</label>
+                    <select id="withdraw-method" class="w-full bg-white/20 border border-white/30 rounded-xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-white/50">
+                        <option value="" class="text-gray-800">Select method</option>
+                        <option value="Bkash" class="text-gray-800">bKash</option>
+                        <option value="Nagad" class="text-gray-800">Nagad</option>
+                        <option value="Rocket" class="text-gray-800">Rocket</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-white text-sm font-medium mb-2">Mobile Number</label>
+                    <input type="text" id="withdraw-number" 
+                           class="w-full bg-white/20 border border-white/30 rounded-xl py-3 px-4 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50"
+                           placeholder="01XXXXXXXXX">
+                </div>
+
+                <div>
+                    <label class="block text-white text-sm font-medium mb-2">Amount (Coins)</label>
+                    <input type="number" id="withdraw-amount" 
+                           class="w-full bg-white/20 border border-white/30 rounded-xl py-3 px-4 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50"
+                           placeholder="Minimum: 1000 coins">
+                </div>
+
+                <div class="bg-yellow-400/20 border border-yellow-400/30 rounded-xl p-3">
+                    <p class="text-yellow-300 text-sm text-center">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Minimum withdrawal: <span id="min-withdraw-amount">1000</span> coins
+                    </p>
+                </div>
+
+                <button id="withdraw-btn" 
+                        class="w-full bg-green-500 text-white py-3 rounded-xl font-semibold shadow-lg hover:bg-green-600 transition-all duration-300 transform hover:scale-105">
+                    <i class="fas fa-money-bill-wave mr-2"></i>Withdraw Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Notification -->
+    <div id="alert" class="fixed top-4 right-4 max-w-sm bg-white rounded-xl shadow-2xl p-4 transform translate-x-full transition-transform duration-300 z-50">
+        <div class="flex items-center">
+            <i id="alert-icon" class="fas fa-info-circle text-blue-500 text-xl mr-3"></i>
+            <div>
+                <p id="alert-message" class="text-gray-800 font-medium"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc, 
+            getDoc, 
+            updateDoc, 
+            collection, 
+            addDoc, 
+            serverTimestamp,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            onAuthStateChanged, 
+            signOut 
+        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCmrb_b2s8Q6oWI6QeQAgtuExAdEab8OaQ",
+            authDomain: "end-earn.firebaseapp.com",
+            projectId: "end-earn",
+            storageBucket: "end-earn.firebasestorage.app",
+            messagingSenderId: "962140095963",
+            appId: "1:962140095963:web:466ba6e02f7f558cea13fe"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // DOM Elements
+        const authSection = document.getElementById('auth-section');
+        const appSection = document.getElementById('app-section');
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        const toggleAuth = document.getElementById('toggle-auth');
+        const toggleText = document.getElementById('toggle-text');
+        const alertBox = document.getElementById('alert');
+        const watchAdBtn = document.getElementById('watch-ad-btn');
+        const loadingSection = document.getElementById('loading-section');
+        const adContainer = document.getElementById('ad-container');
+
+        let currentUser = null;
+        let userData = {};
+        let appConfig = {};
+        let isWatchingAd = false;
+        let monetagLoaded = false;
+
+        // Load Monetag SDK
+        function loadMonetagSDK() {
+            return new Promise((resolve, reject) => {
+                if (window.show_10067620) {
+                    monetagLoaded = true;
+                    resolve();
+                    return;
+                }
+
+                // Check if already loaded
+                const existingScript = document.querySelector('script[src*="libtl.com"]');
+                if (existingScript) {
+                    // Wait for it to load
+                    setTimeout(() => {
+                        if (window.show_10067620) {
+                            monetagLoaded = true;
+                            resolve();
+                        } else {
+                            reject(new Error('Monetag failed to load'));
+                        }
+                    }, 2000);
+                    return;
+                }
+
+                const script = document.createElement('script');
+                script.src = 'https://libtl.com/sdk.js';
+                script.setAttribute('data-zone', '10067620');
+                script.setAttribute('data-sdk', 'show_10067620');
+                
+                script.onload = () => {
+                    setTimeout(() => {
+                        monetagLoaded = true;
+                        console.log('Monetag SDK loaded successfully');
+                        resolve();
+                    }, 1000);
+                };
+                
+                script.onerror = () => {
+                    console.error('Failed to load Monetag SDK');
+                    reject(new Error('Monetag SDK load failed'));
+                };
+                
+                document.head.appendChild(script);
+            });
+        }
+
+        // Show Alert
+        function showAlert(message, type = 'info') {
+            const icon = document.getElementById('alert-icon');
+            const msg = document.getElementById('alert-message');
+            
+            switch(type) {
+                case 'success':
+                    icon.className = 'fas fa-check-circle text-green-500 text-xl mr-3';
+                    break;
+                case 'error':
+                    icon.className = 'fas fa-exclamation-circle text-red-500 text-xl mr-3';
+                    break;
+                case 'warning':
+                    icon.className = 'fas fa-exclamation-triangle text-yellow-500 text-xl mr-3';
+                    break;
+                default:
+                    icon.className = 'fas fa-info-circle text-blue-500 text-xl mr-3';
+            }
+            
+            msg.textContent = message;
+            alertBox.classList.remove('translate-x-full');
+            
+            setTimeout(() => {
+                alertBox.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        // Toggle between Login and Signup
+        toggleAuth.addEventListener('click', () => {
+            const isLoginVisible = !loginForm.classList.contains('hidden');
+            
+            if (isLoginVisible) {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                toggleText.textContent = "Already have an account?";
+                toggleAuth.textContent = "Login";
+            } else {
+                signupForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                toggleText.textContent = "Don't have an account?";
+                toggleAuth.textContent = "Sign Up";
+            }
+        });
+
+        // Signup
+        signupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            
+            if (!name || !email || !password) {
+                showAlert('Please fill all fields', 'error');
+                return;
+            }
+            
+            try {
+                const userCred = await createUserWithEmailAndPassword(auth, email, password);
+                await setDoc(doc(db, "users", userCred.user.uid), {
+                    name: name,
+                    email: email,
+                    balance: 0,
+                    totalEarned: 0,
+                    adsWatched: 0,
+                    todayAds: 0,
+                    lastAdDate: null,
+                    isBlocked: false,
+                    createdAt: serverTimestamp()
+                });
+                showAlert('Account created successfully!', 'success');
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        });
+
+        // Login
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                showAlert('Login successful!', 'success');
+            } catch (error) {
+                showAlert('Invalid email or password', 'error');
+            }
+        });
+
+        // Load App Config
+        async function loadAppConfig() {
+            try {
+                const configSnap = await getDoc(doc(db, "config", "main"));
+                if (configSnap.exists()) {
+                    appConfig = configSnap.data();
+                    
+                    document.getElementById('ad-reward-amount').textContent = appConfig.adReward || 10;
+                    document.getElementById('min-withdraw-amount').textContent = appConfig.minWithdraw || 1000;
+                    document.getElementById('daily-limit-count').textContent = appConfig.dailyAdLimit || 50;
+                }
+            } catch (error) {
+                console.error("Error loading config:", error);
+            }
+        }
+
+        // Watch Ad with Monetag
+        watchAdBtn.addEventListener('click', async () => {
+            if (isWatchingAd) return;
+            
+            if (userData.isBlocked) {
+                showAlert('Your account has been blocked', 'error');
+                return;
+            }
+            
+            // Check daily limit
+            const today = new Date().toDateString();
+            if (userData.lastAdDate === today && userData.todayAds >= (appConfig.dailyAdLimit || 50)) {
+                showAlert('Daily ad limit reached!', 'warning');
+                return;
+            }
+            
+            isWatchingAd = true;
+            watchAdBtn.disabled = true;
+            
+            try {
+                // Load Monetag if not loaded
+                if (!monetagLoaded) {
+                    showAlert('Loading ad...', 'info');
+                    await loadMonetagSDK();
+                }
+                
+                if (typeof show_10067620 === 'function') {
+                    // Show ad container
+                    adContainer.classList.remove('hidden');
+                    
+                    // Show Monetag ad
+                    show_10067620();
+                    
+                    showAlert('Please watch the ad completely to earn coins', 'info');
+                    
+                    // Wait for ad completion (12 seconds)
+                    setTimeout(async () => {
+                        await completeAdWatch();
+                    }, 12000);
+                    
+                } else {
+                    throw new Error('Ad function not available');
+                }
+                
+            } catch (error) {
+                showAlert('Failed to load ad. Please try again.', 'error');
+                isWatchingAd = false;
+                watchAdBtn.disabled = false;
+                adContainer.classList.add('hidden');
+            }
+        });
+
+        async function completeAdWatch() {
+            try {
+                const reward = appConfig.adReward || 10;
+                const today = new Date().toDateString();
+                
+                // Show loading
+                adContainer.classList.add('hidden');
+                loadingSection.classList.remove('hidden');
+                
+                // Update user data
+                const updates = {
+                    balance: (userData.balance || 0) + reward,
+                    totalEarned: (userData.totalEarned || 0) + reward,
+                    adsWatched: (userData.adsWatched || 0) + 1,
+                    todayAds: userData.lastAdDate === today ? (userData.todayAds || 0) + 1 : 1,
+                    lastAdDate: today,
+                    lastAdTime: serverTimestamp()
+                };
+                
+                await updateDoc(doc(db, "users", currentUser.uid), updates);
+                
+                // Update local data
+                userData = { ...userData, ...updates };
+                updateUI();
+                
+                showAlert(`🎉 You earned ${reward} coins!`, 'success');
+                
+            } catch (error) {
+                showAlert('Error updating balance', 'error');
+                console.error("Ad watch error:", error);
+            } finally {
+                // Reset UI
+                loadingSection.classList.add('hidden');
+                adContainer.classList.add('hidden');
+                isWatchingAd = false;
+                watchAdBtn.disabled = false;
+            }
+        }
+
+        // Withdraw
+        document.getElementById('withdraw-btn').addEventListener('click', async () => {
+            const method = document.getElementById('withdraw-method').value;
+            const number = document.getElementById('withdraw-number').value.trim();
+            const amount = parseInt(document.getElementById('withdraw-amount').value);
+            
+            if (!method || !number || !amount) {
+                showAlert('Please fill all fields', 'error');
+                return;
+            }
+            
+            if (number.length !== 11) {
+                showAlert('Please enter a valid 11-digit mobile number', 'error');
+                return;
+            }
+            
+            const minWithdraw = appConfig.minWithdraw || 1000;
+            if (amount < minWithdraw) {
+                showAlert(`Minimum withdrawal is ${minWithdraw} coins`, 'error');
+                return;
+            }
+            
+            if (amount > userData.balance) {
+                showAlert('Insufficient balance', 'error');
+                return;
+            }
+            
+            try {
+                await addDoc(collection(db, "withdrawRequests"), {
+                    uid: currentUser.uid,
+                    name: userData.name,
+                    method: method,
+                    number: number,
+                    amount: amount,
+                    time: serverTimestamp(),
+                    status: "Pending"
+                });
+                
+                await updateDoc(doc(db, "users", currentUser.uid), {
+                    balance: userData.balance - amount
+                });
+                
+                userData.balance -= amount;
+                updateUI();
+                
+                showAlert('Withdrawal request submitted successfully!', 'success');
+                
+                document.getElementById('withdraw-method').value = '';
+                document.getElementById('withdraw-number').value = '';
+                document.getElementById('withdraw-amount').value = '';
+                
+            } catch (error) {
+                showAlert('Error processing withdrawal', 'error');
+            }
+        });
+
+        // Logout
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            signOut(auth);
+            showAlert('Logged out successfully', 'info');
+        });
+
+        // Update UI with user data
+        function updateUI() {
+            document.getElementById('user-name').textContent = userData.name || 'User';
+            document.getElementById('user-balance').textContent = userData.balance || 0;
+            
+            const coinValue = appConfig.coinValueTaka || 10;
+            const coinBase = appConfig.coinValueCoins || 1000;
+            const balanceInTaka = ((userData.balance || 0) / coinBase) * coinValue;
+            document.getElementById('balance-in-taka').textContent = `≈ ৳${balanceInTaka.toFixed(2)}`;
+            
+            document.getElementById('total-ads').textContent = userData.adsWatched || 0;
+            document.getElementById('total-earned').textContent = userData.totalEarned || 0;
+            document.getElementById('today-ads-count').textContent = userData.todayAds || 0;
+            
+            const balanceEl = document.getElementById('user-balance');
+            balanceEl.classList.add('coin-animation');
+            setTimeout(() => balanceEl.classList.remove('coin-animation'), 1000);
+        }
+
+        // Auth State Listener
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                
+                const userDoc = await getDoc(doc(db, "users", user.uid));
+                if (userDoc.exists()) {
+                    userData = userDoc.data();
+                    
+                    if (userData.isBlocked) {
+                        showAlert('Your account has been blocked', 'error');
+                        await signOut(auth);
+                        return;
+                    }
+                    
+                    await loadAppConfig();
+                    
+                    authSection.classList.add('hidden');
+                    appSection.classList.remove('hidden');
+                    
+                    updateUI();
+                    
+                    // Pre-load Monetag
+                    loadMonetagSDK().catch(() => {
+                        console.log('Monetag will load on first ad click');
+                    });
+                    
+                    onSnapshot(doc(db, "users", user.uid), (doc) => {
+                        if (doc.exists()) {
+                            userData = doc.data();
+                            updateUI();
+                        }
+                    });
+                }
+            } else {
+                appSection.classList.add('hidden');
+                authSection.classList.remove('hidden');
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
